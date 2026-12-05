@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026福建高考物理16题 · 尤溪一中物理教研组</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #f4f7fb; color: #1a2332;
+  }
+  h2 { margin: 0 0 4px; font-size: 20px; color: #14233b; }
+  .topbar {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    padding: 12px 18px; margin-bottom: 14px;
+    background: #fff; border-radius: 10px;
+    border-left: 5px solid #2f6df0;
+    box-shadow: 0 2px 10px rgba(40,60,110,.08);
+  }
+  .tb-left { min-width: 0; }
+  .tb-left .sub { margin-bottom: 0; }
+  .school {
+    text-align: right; white-space: nowrap; padding: 6px 14px;
+    border-radius: 8px; background: #eef2f9;
+  }
+  .school .cn { font-size: 17px; font-weight: 700; color: #2f6df0; letter-spacing: 2px; }
+  .school .en { display: block; font-size: 11px; color: #7b8aa3; letter-spacing: .5px; margin-top: 3px; }
+  .foot {
+    margin-top: 14px; text-align: center; font-size: 12px; color: #8291a8;
+  }
+  .sub { color: #5a6b85; font-size: 13px; margin-bottom: 12px; }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  button {
+    border: none; border-radius: 8px; padding: 8px 16px;
+    font-size: 14px; cursor: pointer; background: #2f6df0; color: #fff;
+    transition: .15s;
+  }
+  button.sec { background: #eef2f9; color: #2f6df0; }
+  button:hover { filter: brightness(1.06); }
+  button:active { transform: translateY(1px); }
+  .slabel { font-size: 13px; color: #445; }
+  input[type=range] { width: 150px; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+  canvas { background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(40,60,110,.08); display: block; }
+  #main { width: 600px; height: 500px; }
+  #fx { width: 443px; height: 240px; }
+  #vx { width: 330px; height: 200px; }
+  .stage { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  .snaps { display: grid; grid-template-columns: 248px 248px; gap: 10px; }
+  .snaps figure { margin: 0; }
+  .snaps canvas { width: 248px; height: 207px; }
+  .snaps figcaption { font-size: 12px; color: #5a6b85; text-align: center; margin-top: 3px; }
+  .snaps figure.flash canvas { box-shadow: 0 0 0 3px #f0a93b, 0 2px 10px rgba(40,60,110,.2); }
+  .legend {
+    margin-top: 12px; font-size: 13px; color: #41506a; line-height: 1.9;
+    background: #fff; border-radius: 10px; padding: 10px 14px;
+    box-shadow: 0 2px 10px rgba(40,60,110,.08);
+  }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; }
+  .info { font-size: 13px; color: #2a3a55; margin-top: 8px; }
+  .info b { color: #2f6df0; }
+  .phaseTag { font-weight: 700; padding: 2px 8px; border-radius: 6px; color:#fff; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="tb-left">
+      <h2>2026 福建高考物理 16 题 · 尤溪一中物理教研组</h2>
+      <div class="sub">A、B、C 经绳相连置于向右运动的传送带 · m<sub>A</sub>=2kg、m<sub>B</sub>=3kg · 变力 F = −20x (N) · 在 x=6m 处剪断 BC 之间的连线</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="play">▶ 播放全程（分段暂停）</button>
+    <button id="playAll">▶ 连续播放（含剪断）</button>
+    <button id="reset" class="sec">↺ 重置</button>
+    <button id="toCut" class="sec">⚡ 直接看剪断BC</button>
+    <span class="slabel">倍速</span>
+    <input type="range" id="speed" min="0.25" max="3" step="0.25" value="1">
+    <span class="slabel" id="speedVal">1.0×</span>
+  </div>
+
+  <div class="stage">
+    <canvas id="main" width="600" height="500"></canvas>
+    <div class="snaps">
+      <figure><canvas id="s0" width="248" height="207"></canvas><figcaption>① 0→1m 结束（共速）</figcaption></figure>
+      <figure><canvas id="s1" width="248" height="207"></canvas><figcaption>② 1→4m 结束</figcaption></figure>
+      <figure><canvas id="s2" width="248" height="207"></canvas><figcaption>③ x=6m 剪断 BC</figcaption></figure>
+      <figure><canvas id="s3" width="248" height="207"></canvas><figcaption>④ 绳松弛 · B 开始上抛</figcaption></figure>
+      <figure><canvas id="s4" width="248" height="207"></canvas><figcaption>⑤ A 到最左端 x≈−1.7m</figcaption></figure>
+    </div>
+  </div>
+  <div class="info" id="info"></div>
+
+  <div class="row">
+    <canvas id="fx" width="443" height="240"></canvas>
+    <canvas id="vx" width="330" height="200"></canvas>
+  </div>
+
+  <div class="legend">
+    <span class="dot" style="background:#e23b3b"></span>变力 F（红，向左，长∝|20x|）
+    <span class="dot" style="background:#1faa59"></span>摩擦力 f（绿，方向随相对带速变）
+    <span class="dot" style="background:#f0a93b"></span>传送带运动方向（黄）
+    <span class="dot" style="background:#3b7be2"></span>A（蓝） <span class="dot" style="background:#e8853b"></span>B（橙）     <span class="dot" style="background:#9b59b6"></span>C（紫，剪断后脱落）
+    <br>虚线 = 传送带速度（带速）；图中坐标刻度、关键点均与题目原图一致。
+  </div>
+
+<script>
+// ============== 物理参数 ==============
+const g = 10, mА = 2, mB = 3, mC = 3;
+const mu = 0.5;
+const vBelt = Math.sqrt(15);          // 带速
+const fMag = mu * mА * g;             // 摩擦大小 = 10 N
+const k = 20;                         // F = -k x
+
+// ============== 数值积分：整体阶段 0 -> 6m ==============
+// 整体受力(向右为正): F=-20x ; 重力合(B+C悬挂向右拉) = (mB+mC)g = 60 ; 摩擦 ±fMag
+// 摩擦符号由 A 相对带速决定：v<v带 -> 摩擦向右(+) ; v>v带 -> 摩擦向左(-)
+function integrateWhole() {
+  const M = mА + mB + mC;             // 8 kg
+  const dt = 0.0005;
+  let x = 0, v = 0, t = 0;
+  const arr = [{t, x, v, fs: +1}];
+  let guard = 0;
+  while (guard < 2e6) {
+    // 摩擦方向按题目 v-x 图分段：0→1m 向右(+1)、1→4m 向左(-1)、4→6m 向右(+1)
+    const fs = (x < 1) ? +1 : (x < 4 ? -1 : +1);
+    const a = (-k * x + (mB + mC) * g + fs * fMag) / M;
+    v += a * dt; x += v * dt; t += dt;
+    if (x >= 6) { x = 6; v = 0; arr.push({t, x, v, fs}); break; }  // 恰在 x=6m 停止(v=0)
+    arr.push({t, x, v, fs});
+    guard++;
+  }
+  return arr;
+}
+
+// ============== 数值积分：剪断 BC 后（仅 A+B，M=5） ==============
+// 左行(向右为正, v<0)。受力: F=-20x ; 摩擦向右(+)10 ; B重力拉A向右(+)30 -> 合 -20x+40
+// 绳绷紧(T>0)时: a=(-20x+40)/5 ; T=0 临界 a=g=10 -> x=-0.5
+// 绳松弛后A独立: a=(-20x+10)/2 直到 v=0(最左端)
+function integrateCut() {
+  const dt = 0.0005;
+  let x = 6, v = 0, t = 0;
+  const arr = [{t, x, v, mode: 'tight'}];
+  let guard = 0;
+  // 阶段1: 绳绷紧
+  while (x > -0.5 - 1e-9 && t < 30 && guard < 2e6) {
+    const a = (-k * x + 40) / (mА + mB);   // /5
+    v += a * dt; x += v * dt; t += dt;
+    arr.push({t, x, v, mode: 'tight'});
+    guard++;
+  }
+  // 阶段2: 绳松弛, A独立 (M=2)
+  let x0 = x, v0 = v, t0 = t;
+  const arr2 = [{t: t0, x: x0, v: v0, mode: 'loose'}];
+  guard = 0;
+  while (v < -1e-4 && t < 30 && guard < 2e6) {  // v 从负向 0 减速
+    const a = (-k * x + fMag) / mА;            // /2
+    v += a * dt; x += v * dt; t += dt;
+    arr2.push({t, x, v, mode: 'loose'});
+    guard++;
+    if (Math.abs(v) < 1e-3) break;
+  }
+  return arr.concat(arr2);
+}
+
+const whole = integrateWhole();
+const cut   = integrateCut();
+const T1 = whole[whole.length - 1].t;
+const T2 = cut[cut.length - 1].t;
+
+// 绳松弛时刻（T=0）与 B 的竖直上抛参数
+let T_CRIT = T2, vBup = 0;
+for (const pt of cut) { if (pt.x <= -0.5) { T_CRIT = pt.t; vBup = Math.abs(pt.v); break; } }
+const T_CUT_TOTAL = T_CRIT + 2 * vBup / 10;   // B 完成竖直上抛并落回原高度
+
+// 取轨迹点
+function sample(arr, t) {
+  if (t <= 0) return arr[0];
+  if (t >= arr[arr.length - 1].t) return arr[arr.length - 1];
+  // 二分
+  let lo = 0, hi = arr.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid].t < t) lo = mid; else hi = mid;
+  }
+  const a = arr[lo], b = arr[hi];
+  const r = (t - a.t) / (b.t - a.t || 1);
+  return { t, x: a.x + (b.x - a.x) * r, v: a.v + (b.v - a.v) * r,
+           fs: a.fs, mode: a.mode };
+}
+
+// ============== 画布 ==============
+const main = document.getElementById('main'), mctx = main.getContext('2d');
+const fx = document.getElementById('fx'), fctx = fx.getContext('2d');
+const vx = document.getElementById('vx'), vctx = vx.getContext('2d');
+const info = document.getElementById('info');
+
+// 主场景坐标映射: x∈[-2, 6.6] -> 像素
+const X_MIN = -2, X_MAX = 6.6;
+const mainW = main.width, mainH = main.height;
+function sx(x) { return 130 + x * 32; }   // x=0 在 130px，1m = 32px（主场景与绳长 1:1）
+const beltY = 120;                        // 带面 y
+
+let simT = 0, playing = false, mode = 'whole';
+let beltOffset = 0, beltRot = 0;
+
+function drawMain(p) {
+  mctx.clearRect(0, 0, mainW, mainH);
+  const CEIL = 24;                    // 天棚
+  const R = 14;                       // 皮带环端部圆弧半径
+  const PXM = 32;                     // 主场景 1m = 32px（绳长与水平位移 1:1）
+  const A_H = 28;                     // A 方块边长
+  const pulR = 14;                    // 定滑轮半径
+  const beltL = sx(X_MIN) - 20, beltR = sx(X_MAX) + 16;
+  const rollY = beltY + R, rollR = R - 3;
+  const beltBot = beltY + 2 * R;
+
+  const ay = beltY - A_H;             // A 方块顶部
+  const pulY = ay + pulR;             // 滑轮圆心：使绳水平段恰与滑轮最高点相切
+  const pulleyTop = pulY - pulR;      // = ay
+
+  // x 参考网格
+  mctx.strokeStyle = '#eef1f6'; mctx.lineWidth = 1;
+  for (let xx = X_MIN; xx <= X_MAX; xx += 1) {
+    const px = sx(xx);
+    mctx.beginPath(); mctx.moveTo(px, CEIL + 12); mctx.lineTo(px, beltY + 40); mctx.stroke();
+  }
+  // 天棚（斜线阴影）
+  mctx.strokeStyle = '#7a869c'; mctx.lineWidth = 2;
+  mctx.beginPath(); mctx.moveTo(22, CEIL); mctx.lineTo(mainW - 12, CEIL); mctx.stroke();
+  mctx.strokeStyle = '#b7c0d0'; mctx.lineWidth = 1;
+  for (let cx = 30; cx < mainW - 16; cx += 12) {
+    mctx.beginPath(); mctx.moveTo(cx, CEIL); mctx.lineTo(cx - 8, CEIL - 8); mctx.stroke();
+  }
+
+  // 传送带：闭合皮带环 + 两端滚轮 + 带面纹理
+  mctx.beginPath();
+  mctx.moveTo(beltL, beltY);
+  mctx.lineTo(beltR, beltY);
+  mctx.arc(beltR, rollY, R, -Math.PI / 2, Math.PI / 2, false);
+  mctx.lineTo(beltL, beltBot);
+  mctx.arc(beltL, rollY, R, Math.PI / 2, -Math.PI / 2, false);
+  mctx.closePath();
+  mctx.fillStyle = '#E5E7EB'; mctx.strokeStyle = '#9CA3AF'; mctx.lineWidth = 1.5;
+  mctx.fill(); mctx.stroke();
+  // 两端滚轮（带旋转十字）
+  beltRot += 0.06;
+  for (const rx of [beltL, beltR]) {
+    mctx.beginPath(); mctx.arc(rx, rollY, rollR, 0, Math.PI * 2);
+    mctx.fillStyle = '#F9FAFB'; mctx.strokeStyle = '#B4B2A9'; mctx.lineWidth = 1;
+    mctx.fill(); mctx.stroke();
+    mctx.save(); mctx.translate(rx, rollY); mctx.rotate(beltRot);
+    mctx.beginPath();
+    mctx.moveTo(-rollR + 4, 0); mctx.lineTo(rollR - 4, 0);
+    mctx.moveTo(0, -rollR + 4); mctx.lineTo(0, rollR - 4);
+    mctx.strokeStyle = '#B4B2A9'; mctx.lineWidth = 2; mctx.stroke();
+    mctx.restore();
+  }
+  // 带面纹理（竖直短线，随带移动）
+  beltOffset = (beltOffset + 1.2) % 16;
+  mctx.strokeStyle = '#9CA3AF'; mctx.lineWidth = 1.5;
+  for (let bx = beltL + beltOffset; bx < beltR - 2; bx += 16) {
+    mctx.beginPath(); mctx.moveTo(bx, beltY + 1); mctx.lineTo(bx, beltY + 6); mctx.stroke();
+    mctx.beginPath(); mctx.moveTo(bx, beltBot - 1); mctx.lineTo(bx, beltBot - 6); mctx.stroke();
+  }
+  // 带速方向箭头(黄)
+  mctx.strokeStyle = '#f0a93b'; mctx.fillStyle = '#f0a93b'; mctx.lineWidth = 3;
+  const a0 = sx(-1.7), a1 = sx(-0.7);
+  mctx.beginPath(); mctx.moveTo(a0, beltY - 12); mctx.lineTo(a1, beltY - 12); mctx.stroke();
+  mctx.beginPath(); mctx.moveTo(a1, beltY - 12); mctx.lineTo(a1 - 8, beltY - 17); mctx.lineTo(a1 - 8, beltY - 7); mctx.closePath(); mctx.fill();
+  mctx.fillStyle = '#c98a1c'; mctx.font = '11px sans-serif'; mctx.fillText('传送带 v带', a0 - 4, beltBot + 16);
+
+  // 定滑轮（黄色吊杆画到圆心；绳水平段与滑轮最高点相切）
+  const pulX = beltR + 26;
+  mctx.strokeStyle = '#e0a83a'; mctx.lineWidth = 4;
+  mctx.beginPath(); mctx.moveTo(pulX, CEIL); mctx.lineTo(pulX, pulY); mctx.stroke();
+  mctx.strokeStyle = '#5a6b85'; mctx.lineWidth = 3;
+  mctx.beginPath(); mctx.arc(pulX, pulY, pulR, 0, Math.PI * 2); mctx.stroke();
+  mctx.fillStyle = '#5a6b85'; mctx.beginPath(); mctx.arc(pulX, pulY, 3, 0, Math.PI * 2); mctx.fill();
+
+  // 绳长 1:1 —— B 随 A 水平位移联动；剪断后 C 自由落体、绳松弛后 B 竖直上抛
+  const bX = pulX + pulR;
+  const B0 = 215;                     // x = 0 时 B 的顶部
+  let bTop;
+  if (mode === 'whole') {
+    bTop = B0 + PXM * p.x;            // 绳绷紧：A 右移 -> B 下降
+  } else if (simT <= T_CRIT) {
+    bTop = B0 + PXM * p.x;            // 剪断后、绳仍绷紧阶段
+  } else {
+    const tau = simT - T_CRIT;        // 绳松弛后：B 竖直上抛
+    const s = vBup * tau - 5 * tau * tau;
+    bTop = (B0 + PXM * (-0.5)) - PXM * s;
+  }
+
+  const ax = sx(p.x);
+  mctx.strokeStyle = '#7a869c'; mctx.lineWidth = 2;
+  mctx.beginPath(); mctx.moveTo(ax + 14, ay); mctx.lineTo(pulX, pulleyTop); mctx.stroke(); // 水平段（平行于传送带）
+  mctx.beginPath(); mctx.arc(pulX, pulY, pulR, -Math.PI / 2, 0, false); mctx.stroke();     // 绕轮缘右侧
+  if (mode === 'whole' || simT <= T_CRIT) {
+    mctx.beginPath(); mctx.moveTo(bX, pulY); mctx.lineTo(bX, bTop); mctx.stroke();         // 绳绷紧（直线）
+  } else {                                                                                 // 绳松弛（弯曲下垂）
+    mctx.beginPath(); mctx.moveTo(bX, pulY);
+    mctx.quadraticCurveTo(bX - 12, (pulY + bTop) / 2, bX, bTop); mctx.stroke();
+  }
+  drawBlock(bX - 14, bTop, '#e8853b', 'B');
+  if (mode === 'whole') {             // C 挂在 B 下方
+    mctx.beginPath(); mctx.moveTo(bX, bTop + 28); mctx.lineTo(bX, bTop + 34); mctx.stroke();
+    drawBlock(bX - 14, bTop + 34, '#9b59b6', 'C');
+  } else {                            // 剪断后 C 自由落体（初速为 0）
+    const cTop = (B0 + PXM * 6 + 34) + PXM * 5 * simT * simT;
+    if (cTop < mainH - 6) drawBlock(bX - 14, cTop, '#9b59b6', 'C');
+  }
+  drawBlock(ax, ay, '#3b7be2', 'A');
+
+  // 挡板 P（初始时挡住 A，撤去后消失）
+  if (mode === 'whole' && p.x < 0.06) {
+    const bx0 = sx(0) + 28;
+    mctx.strokeStyle = '#2b3446'; mctx.lineWidth = 6;
+    mctx.beginPath(); mctx.moveTo(bx0, beltY + 2); mctx.lineTo(bx0, CEIL); mctx.stroke();
+    mctx.fillStyle = '#2b3446'; mctx.font = 'bold 13px sans-serif'; mctx.fillText('P', bx0 + 9, CEIL + 26);
+  }
+
+  // 受力箭头（细杆 + 长比例 + 大箭头，更醒目）
+  const Flen = Math.min(Math.abs(k * p.x) / 120 * 92, 96);
+  if (Flen > 2) arrow(mctx, ax + 14, ay - 24, ax + 14 - Flen, ay - 24, '#e23b3b', 2.5);
+  const fdir = (mode === 'whole') ? p.fs : +1;   // 剪断后 A 左行、带右 -> 摩擦向右
+  const flen = 54;
+  arrow(mctx, ax + 14, beltY - 8, ax + 14 + fdir * flen, beltY - 8, '#1faa59', 2.5);
+  mctx.fillStyle = '#e23b3b'; mctx.font = 'bold 13px sans-serif'; mctx.fillText('F', ax + 14 - Flen - 15, ay - 28);
+  mctx.fillStyle = '#1faa59'; mctx.font = 'bold 13px sans-serif'; mctx.fillText('f', ax + 14 + fdir * flen + 5, beltY - 3);
+
+  // 当前位置竖线
+  mctx.strokeStyle = '#2f6df0'; mctx.setLineDash([4, 4]); mctx.lineWidth = 1.5;
+  mctx.beginPath(); mctx.moveTo(ax + 14, CEIL + 12); mctx.lineTo(ax + 14, beltY); mctx.stroke();
+  mctx.setLineDash([]);
+
+  // x 刻度
+  mctx.fillStyle = '#aab2c2'; mctx.font = '11px sans-serif';
+  for (let xx = X_MIN; xx <= X_MAX; xx += 1) mctx.fillText(xx + 'm', sx(xx) - 8, beltY + 54);
+}
+function drawBlock(x, y, color, label) {
+  mctx.fillStyle = color; mctx.strokeStyle = 'rgba(0,0,0,.25)'; mctx.lineWidth = 1.5;
+  mctx.fillRect(x, y, 28, 28); mctx.strokeRect(x, y, 28, 28);
+  mctx.fillStyle = '#fff'; mctx.font = 'bold 14px sans-serif'; mctx.textAlign = 'center';
+  mctx.fillText(label, x + 14, y + 19); mctx.textAlign = 'left';
+}
+function arrow(ctx, x1, y1, x2, y2, color, w) {
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const ang = Math.atan2(y2 - y1, x2 - x1), s = 9.5;
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - s * Math.cos(ang - 0.4), y2 - s * Math.sin(ang - 0.4));
+  ctx.lineTo(x2 - s * Math.cos(ang + 0.4), y2 - s * Math.sin(ang + 0.4));
+  ctx.closePath(); ctx.fill();
+}
+
+// F-x 图
+function drawFX(p) {
+  const W = fx.width, H = fx.height, ctx = fctx;
+  ctx.clearRect(0, 0, W, H);
+  const padL = 42, padB = 30, padT = 16, padR = 12;
+  const x0 = padL, x1 = W - padR, y0 = H - padB, y1 = padT;
+  const xMin = 0, xMax = 6.6, fMin = -130, fMax = 10;
+  const X = xx => x0 + (xx - xMin) / (xMax - xMin) * (x1 - x0);
+  const Y = ff => y0 + (ff - fMin) / (fMax - fMin) * (y1 - y0);
+  // 轴
+  ctx.strokeStyle = '#8895ab'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+  ctx.fillStyle = '#667'; ctx.font = '11px sans-serif';
+  ctx.fillText('F/N', x0 - 30, y1 + 6); ctx.fillText('x/m', x1 - 22, y0 + 20);
+  // 刻度：题目 F-x 图 x 轴仅标 O(原点)、1、4、6；F 轴仅标 -120
+  ctx.fillStyle = '#aab'; ctx.fillText('-120', x0 - 34, Y(-120) + 4);
+  ctx.fillText('O', X(0) - 11, y0 + 16);
+  for (const xTick of [1, 4, 6]) ctx.fillText(String(xTick), X(xTick) - 4, y0 + 16);
+  for (const xTick of [1, 4, 6]) {
+    ctx.strokeStyle = '#99a6bf'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X(xTick), y0); ctx.lineTo(X(xTick), Y(-20 * xTick)); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // 直线 F=-20x
+  ctx.strokeStyle = '#e23b3b'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(X(xMin), Y(-20 * xMin)); ctx.lineTo(X(xMax), Y(-20 * xMax)); ctx.stroke();
+  // 当前点（剪断后 A 进入 x<0 区，F-x 图不再显示）
+  if (p.x >= 0) {
+    const cx = X(p.x), cy = Y(-20 * p.x);
+    ctx.fillStyle = '#2f6df0'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#2f6df0'; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, cy); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+
+// v-x 图 (整体阶段画真实曲线; 剪断后提示)
+function drawVX(p) {
+  const W = vx.width, H = vx.height, ctx = vctx;
+  ctx.clearRect(0, 0, W, H);
+  const padL = 42, padB = 30, padT = 16, padR = 12;
+  const x0 = padL, x1 = W - padR, y0 = H - padB, y1 = padT;
+  const xMin = -2, xMax = 6.6, vMin = 0, vMax = 5;
+  const X = xx => x0 + (xx - xMin) / (xMax - xMin) * (x1 - x0);
+  const Y = vv => y0 + (vv - vMin) / (vMax - vMin) * (y1 - y0);
+  ctx.strokeStyle = '#8895ab'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+  ctx.fillStyle = '#667'; ctx.font = '11px sans-serif';
+  ctx.fillText('v', x0 - 12, y1 + 4); ctx.fillText('x', x1 - 10, y0 + 17);
+  for (const xTick of [0, 1, 2, 3, 4, 5, 6]) ctx.fillText(String(xTick), X(xTick) - 4, y0 + 17);
+  // 带速虚线（题目原图：一条水平虚线，无数字）
+  ctx.strokeStyle = '#f0a93b'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x0, Y(vBelt)); ctx.lineTo(x1, Y(vBelt)); ctx.stroke(); ctx.setLineDash([]);
+  // 题目原图：x=1、x=4 处竖直虚线（曲线与带速交点）
+  ctx.strokeStyle = '#99a6bf'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+  for (const xt of [1, 4]) { ctx.beginPath(); ctx.moveTo(X(xt), y0); ctx.lineTo(X(xt), Y(vBelt)); ctx.stroke(); }
+  ctx.setLineDash([]);
+  if (mode === 'whole') {
+    // 真实曲线，与题目 v-x 图一致：0→1 升、1→4 拱顶、4→6 降到 0
+    ctx.strokeStyle = '#2f6df0'; ctx.lineWidth = 2.5; ctx.beginPath();
+    let first = true;
+    for (const pt of whole) {
+      if (pt.x < xMin || pt.x > 6.01) continue;
+      const px = X(pt.x), py = Y(pt.v);
+      if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    // 当前点 + 到带速的虚线
+    const cx = X(p.x), cy = Y(p.v);
+    ctx.strokeStyle = '#2f6df0'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, Y(vBelt)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#2f6df0'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.fill();
+  } else {
+    ctx.fillStyle = '#9b59b6'; ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'right'; ctx.fillText('已剪断 BC：A 脱离整体', x1 - 10, y1 + 30);
+    ctx.fillText('向左做简谐，最左端 x≈-1.7m', x1 - 10, y1 + 50); ctx.textAlign = 'left';
+    // 画 A 左行速度大小(|v|) 随 x（动画扩展，超出原题范围）
+    ctx.strokeStyle = '#9b59b6'; ctx.lineWidth = 2; ctx.beginPath();
+    let first = true;
+    for (const pt of cut) {
+      const px = X(pt.x), py = Y(-pt.v);
+      if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    const cx = X(p.x), cy = Y(-p.v);
+    ctx.fillStyle = '#9b59b6'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.fill();
+  }
+}
+
+function phaseText(p) {
+  if (mode === 'whole') {
+    let ph, col;
+    if (p.x < 1) { ph = '① 0→1m：A比带慢，摩擦向右(助力)'; col = '#1faa59'; }
+    else if (p.x < 4) { ph = '② 1→4m：A比带快，摩擦向左(阻力)'; col = '#e8853b'; }
+    else { ph = '③ 4→6m：A比带慢，摩擦向右(助力)'; col = '#1faa59'; }
+    return '<span class="phaseTag" style="background:' + col + '">' + ph + '</span>';
+  } else {
+    const m = (p.mode === 'tight') ? '绳绷紧(B随A, 平衡位x=2m做简谐)' : '绳松弛(T=0, A独立减速)';
+    return '<span class="phaseTag" style="background:#9b59b6">剪断BC后：' + m + '</span>';
+  }
+}
+
+function updateInfo(p) {
+  const paused = !playing && simT > 1e-6;
+  info.innerHTML = (paused ? '<b style="color:#e8853b">⏸ 本阶段结束 · 点「继续播放」</b> &nbsp; ' : '') + phaseText(p) +
+    ' &nbsp; 位置 x = <b>' + p.x.toFixed(2) + ' m</b> &nbsp;|&nbsp; 速率 |v| = <b>' + Math.abs(p.v).toFixed(2) + ' m/s</b>'
+    + (mode === 'whole' ? ' &nbsp;|&nbsp; 变力 F = <b>' + (-20 * p.x).toFixed(0) + ' N</b>' : '');
+}
+
+function render() {
+  const p = (mode === 'whole')
+    ? sample(whole, simT)
+    : sample(cut, simT);
+  drawMain(p); drawFX(p); drawVX(p); updateInfo(p);
+}
+
+// ============== 阶段暂停点（“分段暂停”模式使用） ==============
+function timeAtX(arr, targetX) {
+  const rising = arr[1].x > arr[0].x;
+  for (const pt of arr) if (rising ? pt.x >= targetX : pt.x <= targetX) return pt.t;
+  return arr[arr.length - 1].t;
+}
+const WHOLE_PAUSE = [timeAtX(whole, 1), timeAtX(whole, 4), T1]; // x=1、x=4、x=6(剪断前)
+const CUT_PAUSE = [timeAtX(cut, -0.5), T2, T_CUT_TOTAL];        // 绳松弛、A到最左端、B落回
+let passedKeys = new Set();
+let modeSwitchReady = false;
+let continuous = false;              // true = 连续播放模式（不自动暂停）
+const playBtn = document.getElementById('play');
+const playAllBtn = document.getElementById('playAll');
+
+// ===== 关键节点画面快照（把动画定格画面拍照放到右侧） =====
+const snapCv = ['s0', 's1', 's2', 's3', 's4'].map(id => document.getElementById(id));
+const snapDone = [false, false, false, false, false];
+function takeSnap(i) {
+  const cv = snapCv[i]; if (!cv || snapDone[i]) return;
+  const c = cv.getContext('2d');
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.drawImage(main, 0, 0, main.width, main.height, 0, 0, cv.width, cv.height);
+  snapDone[i] = true;
+  const fig = cv.parentElement;               // 拍下瞬间短暂高亮
+  if (fig && fig.classList) {
+    fig.classList.add('flash');
+    setTimeout(() => fig.classList.remove('flash'), 700);
+  }
+}
+function clearSnaps() {
+  snapDone.fill(false);
+  snapCv.forEach(cv => { if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); });
+}
+function maybeSnap() {
+  if (mode === 'whole') {
+    if (simT >= WHOLE_PAUSE[0] - 1e-6) takeSnap(0);
+    if (simT >= WHOLE_PAUSE[1] - 1e-6) takeSnap(1);
+    if (simT >= WHOLE_PAUSE[2] - 1e-6) takeSnap(2);
+  } else {
+    if (!snapDone[2] && simT <= 0.05) takeSnap(2);   // 刚切到剪断阶段时补拍 ③（A 正在 x=6m）
+    if (simT >= T_CRIT - 1e-6) takeSnap(3);          // 绳松弛，B 开始竖直上抛
+    if (simT >= T2 - 1e-6) takeSnap(4);              // A 到最左端
+  }
+}
+function syncBtns() {
+  playBtn.textContent = (playing && !continuous) ? '⏸ 暂停' : '▶ 播放全程（分段暂停）';
+  playAllBtn.textContent = (playing && continuous) ? '⏸ 暂停' : '▶ 连续播放（含剪断）';
+}
+
+// ============== 动画循环 ==============
+let last = performance.now();
+function loop(now) {
+  const dtReal = Math.min((now - last) / 1000, 0.05); last = now;
+  if (playing) {
+    const sp = parseFloat(document.getElementById('speed').value);
+    if (continuous) {
+      simT += dtReal * sp * 0.6;                                       // 连续播放（不暂停），速度放慢
+      if (mode === 'whole' && simT >= T1) { mode = 'cut'; simT = 0; }  // 到 6m 自动剪断并接续
+      if (mode === 'cut' && simT >= T_CUT_TOTAL) { simT = T_CUT_TOTAL; playing = false; syncBtns(); }
+    } else {
+      simT += dtReal * sp;
+      const pauses = (mode === 'whole') ? WHOLE_PAUSE : CUT_PAUSE;
+      for (let i = 0; i < pauses.length; i++) {
+        const key = mode + '-' + i;
+        if (!passedKeys.has(key) && simT >= pauses[i] - 1e-9) {
+          simT = pauses[i]; passedKeys.add(key); playing = false;
+          if (mode === 'whole' && i === pauses.length - 1) modeSwitchReady = true;
+          syncBtns(); break;
+        }
+      }
+    }
+  }
+  render();
+  maybeSnap();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ============== 控件 ==============
+playBtn.onclick = () => {                 // 播放全程：每个过程之间暂停
+  if (playing) { playing = false; continuous = false; syncBtns(); return; }
+  continuous = false;
+  if (modeSwitchReady) { mode = 'cut'; simT = 0; modeSwitchReady = false; passedKeys = new Set(); }
+  else if (mode === 'whole' && simT >= T1 - 1e-9) { mode = 'whole'; simT = 0; passedKeys = new Set(); clearSnaps(); }
+  else if (mode === 'cut' && simT >= T_CUT_TOTAL - 1e-9) { mode = 'whole'; simT = 0; passedKeys = new Set(); clearSnaps(); }
+  else if (mode === 'whole' && simT <= 1e-9) { clearSnaps(); }
+  playing = true; syncBtns();
+};
+playAllBtn.onclick = () => {              // 连续播放：整个过程不停（可手动暂停）
+  if (playing) { playing = false; syncBtns(); return; }
+  continuous = true;
+  if (mode === 'cut' && simT >= T_CUT_TOTAL - 1e-9) { mode = 'whole'; simT = 0; clearSnaps(); }
+  else if (simT <= 1e-9) { mode = 'whole'; simT = 0; clearSnaps(); }
+  passedKeys = new Set(); modeSwitchReady = false;
+  playing = true; syncBtns();
+};
+document.getElementById('reset').onclick = () => {
+  mode = 'whole'; simT = 0; playing = false; continuous = false; modeSwitchReady = false; passedKeys = new Set();
+  clearSnaps();
+  syncBtns();
+};
+document.getElementById('toCut').onclick = () => {
+  mode = 'cut'; simT = 0; playing = true; continuous = true; modeSwitchReady = false; passedKeys = new Set();
+  syncBtns();
+};
+document.getElementById('speed').oninput = e => {
+  document.getElementById('speedVal').textContent = parseFloat(e.target.value).toFixed(2) + '×';
+};
+
+if (location.search.includes('cut')) { mode = 'cut'; simT = 0; playing = true; continuous = true; }
+
+syncBtns();
+render();
+</script>
+  <div class="foot">尤溪一中物理教研组 · 2026 福建高考物理 16 题课堂演示</div>
+
+</body>
+</html>
